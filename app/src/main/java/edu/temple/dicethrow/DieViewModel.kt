@@ -8,9 +8,7 @@ import kotlin.random.Random
 class DieViewModel : ViewModel() {
 
 
-    private val _currentRoll = MutableLiveData<Int>().apply{
-        value = 1
-    }
+    private val _currentRoll = MutableLiveData<Int>()
 
 
     val currentRoll: LiveData<Int> get() = _currentRoll
