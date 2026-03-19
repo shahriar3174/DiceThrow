@@ -6,29 +6,22 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import kotlin.random.Random
+import androidx.lifecycle.ViewModelProvider
 
 class DieFragment : Fragment() {
 
-    val DIESIDE = "sidenumber"
-    val ROLL_KEY = "current_roll"
+    // Keys for Fragment Arguments
+    private val DIESIDE = "sidenumber"
 
-    lateinit var dieTextView: TextView
-
-    var currentRoll = 1
-
-    var dieSides: Int = 6
+    private lateinit var dieTextView: TextView
+    private var dieSides: Int = 6
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        arguments?.let {
-            it.getInt(DIESIDE).run {
-                dieSides = this
-            }
-        }
 
-        savedInstanceState?.run{
-            currentRoll = getInt(ROLL_KEY)
+        // Retrieve the number of sides passed from MainActivity
+        arguments?.let {
+            dieSides = it.getInt(DIESIDE)
         }
     }
 
@@ -36,7 +29,7 @@ class DieFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
+        // Inflate the layout and initialize the TextView
         return inflater.inflate(R.layout.fragment_die, container, false).apply {
             dieTextView = findViewById(R.id.dieTextView)
         }
@@ -46,27 +39,18 @@ class DieFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
 
-        if (currentRoll == 0)
-            throwDie()
-        else
-            dieTextView.text = currentRoll.toString()
+        val viewModel = ViewModelProvider(requireActivity())[DieViewModel::class.java]
 
+
+        viewModel.currentRoll.observe(viewLifecycleOwner) { newRoll ->
+            dieTextView.text = newRoll.toString()
+        }
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
+    companion object {
 
-        outState.putInt(ROLL_KEY, currentRoll)
-    }
-
-    fun throwDie() {
-        currentRoll = Random.nextInt(1, dieSides + 1)
-        dieTextView.text = currentRoll.toString()
-    }
-
-    companion object{
-        fun newInstance (sides: Int) = DieFragment().apply {
-            arguments = Bundle().apply{
+        fun newInstance(sides: Int) = DieFragment().apply {
+            arguments = Bundle().apply {
                 putInt(DIESIDE, sides)
             }
         }
